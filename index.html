@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>গণভোট সিদ্ধান্ত গেইম</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #1e1e1e;
+      margin: 0;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .game-box {
+      max-width: 720px;
+      margin: auto;
+      background: #111;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+      text-align: center;
+      color: #6ea8fe;
+      margin-bottom: 20px;
+    }
+
+    .progress {
+      color: #aaa;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .question {
+      font-size: 18px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .yes {
+      background: #198754;
+      color: white;
+    }
+
+    .no {
+      background: #dc3545;
+      color: white;
+    }
+
+    .result {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .yes-result {
+      background: #0f5132;
+      color: #d1e7dd;
+    }
+
+    .no-result {
+      background: #842029;
+      color: #f8d7da;
+    }
+
+    .neutral-result {
+      background: #664d03;
+      color: #fff3cd;
+    }
+
+    .restart-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #0b5ed7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="game-box">
+  <h1>🗳️ গণভোট সিদ্ধান্ত গেইম</h1>
+
+  <div class="progress" id="progress"></div>
+  <div class="question" id="question"></div>
+
+  <div class="buttons" id="buttons">
+    <button class="yes" onclick="answer('yes')">হ্যাঁ</button>
+    <button class="no" onclick="answer('no')">না</button>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="disclaimer">
+    এই গেইমটি শুধুমাত্র ব্যক্তিগত মতামত বিশ্লেষণের জন্য।  
+    এটি কোনো রাজনৈতিক দল বা মতাদর্শের প্রচারণা নয়।
+  </div>
+</div>
+
+<script>
+  const questions = [
+    "তত্ত্বাবধায়ক সরকার, নির্বাচন কমিশন ও পিএসসি গঠনে সরকারি দল ও বিরোধী দল একত্রে কাজ করবে। এটা করা কি ঠিক হবে?",
+    "সরকারি দল ইচ্ছেমতো সংবিধান সংশোধন করতে পারবে না। এই সিদ্ধান্তের পক্ষে নাকি বিপক্ষে?",
+    "সংবিধানের গুরুত্বপূর্ণ পরিবর্তনের ক্ষেত্রে গণভোটের বিধান চালু হবে। এটা হওয়া উচিত?",
+    "বিরোধী দল থেকে ডেপুটি স্পিকার ও গুরুত্বপূর্ণ সংসদীয় কমিটির সভাপতি নির্বাচিত হবেন। এটা কি করা উচিত?",
+    "কেউ সর্বোচ্চ ১০ বছরের বেশি প্রধানমন্ত্রী থাকতে পারবেন না। এটা কি উচিত?",
+    "সংসদে নারীর প্রতিনিধিত্ব পর্যায়ক্রমে বাড়বে। আপনি কি এমনটা চান?",
+    "ক্ষমতার ভারসাম্য প্রতিষ্ঠার জন্য পার্লামেন্টে একটি উচ্চকক্ষ গঠিত হবে। এটা কি ঠিক?",
+    "দেশের বিচারব্যবস্থা স্বাধীনভাবে কাজ করবে—এমনটা কি চান?",
+    "আপনার মৌলিক অধিকার (যেমন: ইন্টারনেট সেবা কখনও বন্ধ করা যাবে না) বাড়ানো উচিত—এই চিন্তা কি ঠিক?",
+    "দণ্ডপ্রাপ্ত অপরাধীকে রাষ্ট্রপতি ইচ্ছেমতো ক্ষমা করতে পারবেন না। এটা কি ঠিক হবে?",
+    "রাষ্ট্রপতি ও প্রধানমন্ত্রীর ক্ষমতার মধ্যে ভারসাম্য থাকা উচিত—আপনি কি চান?"
+  ];
+
+  let current = 0;
+  let yesCount = 0;
+  let noCount = 0;
+
+  const questionEl = document.getElementById("question");
+  const progressEl = document.getElementById("progress");
+  const resultEl = document.getElementById("result");
+  const buttonsEl = document.getElementById("buttons");
+
+  function loadQuestion() {
+    progressEl.innerText = `প্রশ্ন ${current + 1} / ${questions.length}`;
+    questionEl.innerText = questions[current];
+  }
+
+  function answer(type) {
+    if (type === "yes") {
+      yesCount++;
+    } else {
+      noCount++;
+    }
+
+    current++;
+
+    if (current < questions.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    questionEl.style.display = "none";
+    progressEl.style.display = "none";
+    buttonsEl.style.display = "none";
+
+    let message = "";
+    let className = "";
+
+    if (yesCount > noCount) {
+      message = "✅ হ্যাঁ এর পক্ষে আপনার অবস্থান থাকা উচিত";
+      className = "yes-result";
+    } else if (noCount > yesCount) {
+      message = "❌ আপনার না এর পক্ষে থাকা উচিত";
+      className = "no-result";
+    } else {
+      message = "⚖️ আপনার অবস্থান নিরপেক্ষ — আরও ভাবনার প্রয়োজন";
+      className = "neutral-result";
+    }
+
+    resultEl.innerHTML = `
+      <div class="result ${className}">
+        <strong>${message}</strong><br><br>
+        হ্যাঁ: ${yesCount}<br>
+        না: ${noCount}<br><br>
+        <button class="restart-btn" onclick="restartGame()">আবার খেলুন</button>
+      </div>
+    `;
+  }
+
+  function restartGame() {
+    current = 0;
+    yesCount = 0;
+    noCount = 0;
+
+    questionEl.style.display = "block";
+    progressEl.style.display = "block";
+    buttonsEl.style.display = "flex";
+    resultEl.innerHTML = "";
+
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
